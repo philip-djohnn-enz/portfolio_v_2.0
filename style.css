@@ -3640,3 +3640,13 @@ html.bg-grabbing, html.bg-grabbing * { cursor: grabbing !important; user-select:
     opacity: 0; transition: opacity 0.5s ease, transform 0.5s ease;
 }
 .bg-hint.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- Phone first screen: keep the photo, name and headline clear ---- */
+@media (max-width: 768px) {
+    .bg-hint, .hud-quick-bar, .hero-badges-wrapper .badge-top-left, .hero-badges-wrapper .badge-stem { display: none !important; }
+    .logo-text .name { font-size: 0.82rem; letter-spacing: 0; }
+    .nav-actions { gap: 6px; }
+}
+@media (max-width: 430px) {
+    .lang-btn { padding: 6px 5px; }
+}
