@@ -47,6 +47,7 @@ Built with pure vanilla **HTML5**, modern **CSS3** (glassmorphism, 3D transforms
 ├── index.html                # Semantic HTML5 architecture and UI components
 ├── style.css                 # Glassmorphism design system & 3D CSS animations
 ├── script.js                 # Interactive canvas, 3D flip card, PID simulator & audio engine
+├── models3d.js              # Interactive 3D model of each project (cards + pop-up viewer)
 ├── i18n.js                   # English / Khmer / Chinese translations + language switcher
 ├── scenes.js                 # Animated backgrounds: MEP site, robotics cell, STEM physics lab
 └── README.md                 # Project documentation
@@ -63,6 +64,12 @@ Clicking **MEP / Robotics / STEM** in the hero morphs the full-page background b
 - **STEM** — floating physics formulas, a pendulum, projectile motion, an atom and wave interference
 
 The background dims automatically while visitors read lower sections, pauses when the tab is hidden, and stays still for people who turn on "reduce motion".
+
+---
+
+## 🧩 3D Project Models
+
+`models3d.js` builds one moving 3D model per project in code (no downloads). The cards show it turning. The pop-up shows it large: drag to turn, zoom, slide **Take apart**, and tap a part name to find it. The part names in English, Khmer and Chinese are in the `TEXT` table at the top of the file. Without WebGL the emoji icons stay.
 
 ---
 

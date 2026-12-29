@@ -3650,3 +3650,57 @@ html.bg-grabbing, html.bg-grabbing * { cursor: grabbing !important; user-select:
 @media (max-width: 430px) {
     .lang-btn { padding: 6px 5px; }
 }
+
+/* ---------- 3-D project models (models3d.js) ---------- */
+.model-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s ease; z-index: 1; pointer-events: none; }
+.model-ready .model-canvas { opacity: 1; }
+.schematic-preview.model-ready > .schematic-icon, .model-ready .visual-circuit-lines, .model-ready .visual-radar-ring,
+.schematic-preview.model-ready > :not(.model-canvas):not(.blueprint-grid-overlay):not(.mep-hud-tag) { opacity: 0; }
+.project-visual .mep-hud-tag, .project-visual .project-badge-float { z-index: 3; }
+.has-models3d .project-visual { height: 250px; }
+.model-viewer { margin: 14px 0 18px; }
+.mv-stage {
+    position: relative; height: clamp(280px, 46vh, 420px); overflow: hidden; border-radius: 16px;
+    border: 1px solid rgba(0, 242, 254, 0.22); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(ellipse at 50% 62%, #1a2c44 0%, #0b1322 58%, #070b14 100%);
+}
+.mv-stage:active { cursor: grabbing; }
+.mv-stage:focus-visible { outline: 2px solid var(--cyan-primary); outline-offset: 3px; }
+.mv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mv-dot { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.mv-dot b {
+    position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(6, 11, 19, 0.82); border: 1.5px solid var(--cyan-primary); color: #fff; font: 700 12px/1 var(--font-code);
+    transition: transform 0.25s, background-color 0.25s, color 0.25s, opacity 0.25s;
+}
+.mv-stage.picking .mv-dot b { opacity: 0.35; }
+.mv-stage.picking .mv-dot.on { z-index: 2; }
+.mv-stage.picking .mv-dot.on b { opacity: 1; transform: scale(1.45); background: var(--amber-primary); border-color: #fff; color: #10131a; }
+.mv-hint {
+    position: absolute; left: 14px; bottom: 14px; padding: 5px 12px; border-radius: 20px; pointer-events: none;
+    background: rgba(6, 11, 19, 0.7); color: #cbd5e1; font-size: 0.82rem; transition: opacity 0.4s;
+}
+.mv-stage.used .mv-hint { opacity: 0; }
+.mv-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.mv-zoom button {
+    width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(6, 11, 19, 0.78);
+    color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer;
+}
+.mv-zoom button:hover { border-color: var(--cyan-primary); }
+.mv-apart { display: flex; align-items: center; gap: 16px; margin: 14px 0 12px; color: #e2e8f0; font-size: 0.92rem; font-weight: 600; }
+.mv-apart span { white-space: nowrap; }
+.mv-apart input { flex: 1; min-width: 0; height: 32px; accent-color: var(--cyan-primary); cursor: pointer; }
+.mv-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mv-parts button {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 14px 5px 6px; border-radius: 20px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); color: #dbe4ee; font: inherit; font-size: 0.86rem; text-align: left;
+}
+.mv-parts b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--cyan-primary); font: 700 12px/1 var(--font-code); }
+.mv-parts button:hover { border-color: rgba(0, 242, 254, 0.5); }
+.mv-parts button[aria-pressed="true"] { border-color: var(--amber-primary); background: rgba(245, 158, 11, 0.16); color: #fff; }
+.mv-parts button[aria-pressed="true"] b { background: var(--amber-primary); border-color: var(--amber-primary); color: #10131a; }
+.mv-note { margin: 10px 0 0; font-size: 0.8rem; color: #94a3b8; }
+@media (max-width: 560px) { .mv-stage { height: 300px; margin-inline: -6px; } }
+
+/* The vignette is a circle: without this its square corners showed as a dark box behind the photo */
+.compass-crosshair { border-radius: 50%; }

@@ -482,7 +482,7 @@ function renderProjectModal(id) {
             <span class="modal-counter">${t('modal.count', { i: idx + 1, n: PROJECT_ORDER.length })}</span>
             <button type="button" class="modal-share" data-share="${id}">🔗 ${t('modal.share')}</button>
         </div>
-        <div class="modal-icon">${data.icon}</div>
+        <div class="model-viewer" id="model-viewer"><div class="modal-icon">${data.icon}</div></div>
         <div class="modal-spec-badge">${data.category} &bull; ${data.period}</div>
         <h2 class="modal-title" id="modal-title">${data.title}</h2>
         <p class="modal-details">${data.overview}</p>
@@ -501,6 +501,9 @@ function renderProjectModal(id) {
             <button type="button" onclick="closeProjectModal()" class="btn-cyan modal-close-btn">${t('modal.close')}</button>
         </div>
     `;
+
+    // Interactive 3-D model (models3d.js); without WebGL the icon above stays
+    window.Models3D?.mount(content.querySelector('#model-viewer'), id);
 
     content.querySelectorAll('.modal-step').forEach(btn => {
         btn.addEventListener('click', () => openProjectModal(btn.dataset.goto));
@@ -537,6 +540,7 @@ window.closeProjectModal = function () {
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     openProjectId = null;
+    window.Models3D?.unmount();
     try {
         if (location.hash.indexOf('#project-') === 0) history.replaceState(null, '', location.pathname + location.search + '#projects');
     } catch (e) {}

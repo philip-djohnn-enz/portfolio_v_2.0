@@ -2405,7 +2405,7 @@
     ];
     var camPos = new T.Vector3(), camTgt = new T.Vector3();
     var vTo = {}, vNow = { d: 56, tx: -3, ty: 12.5, tz: 0, elev: 5 }, vFrom = {};
-    var trans = { k: 1 };
+    var trans = { k: 1 }, scrollK = 0;
 
     function viewParams(i, out) {
         var v = VIEWS[i], aspect = W / H, tanH = Math.tan(camera.fov * Math.PI / 360);
@@ -2520,9 +2520,12 @@
             for (var key in vTo) vNow[key] = vFrom[key] + (vTo[key] - vFrom[key]) * e;
             sweep = Math.sin(Math.PI * e) * 0.8;                // orbit around the stage during the morph
         } else { for (var key2 in vTo) vNow[key2] = vTo[key2]; }
-        var yaw = 0.2 * Math.sin(t * 0.06) + pointer.x * 0.12 + sweep;
+        // scrolling carries the camera round the stage and up, so the scene unfolds behind the page
+        var goal = clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - H), 0, 1);
+        scrollK += (goal - scrollK) * Math.min(1, dt * 2.5);
+        var yaw = 0.2 * Math.sin(t * 0.06) + pointer.x * 0.12 + sweep + scrollK * 0.7;
         camTgt.set(vNow.tx, vNow.ty, vNow.tz);
-        camPos.set(vNow.tx + Math.sin(yaw) * vNow.d, vNow.ty + vNow.elev - pointer.y * 2.5 + Math.sin(Math.PI * e) * 4, vNow.tz + Math.cos(yaw) * vNow.d);
+        camPos.set(vNow.tx + Math.sin(yaw) * vNow.d, vNow.ty + vNow.elev + scrollK * vNow.d * 0.22 - pointer.y * 2.5 + Math.sin(Math.PI * e) * 4, vNow.tz + Math.cos(yaw) * vNow.d);
         camera.position.copy(camPos); camera.lookAt(camTgt);
 
         for (var i = 0; i < scenes.length; i++) {
@@ -2542,7 +2545,7 @@
 
     function loop(ts) {
         raf = requestAnimationFrame(loop);
-        if (document.hidden) { lastTs = 0; return; }
+        if (document.hidden || document.body.classList.contains('viewer-open')) { lastTs = 0; return; }   // the project viewer gets the whole GPU
         var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         lastTs = ts;
         frame(dt);
@@ -2562,16 +2565,16 @@
         QUALITY.shadows = !mobile; QUALITY.bloom = !mobile;
         renderer.shadowMap.enabled = QUALITY.shadows; renderer.shadowMap.type = T.PCFSoftShadowMap;
         world.environment = makeEnv();
-        world.add(new T.HemisphereLight(0x9fc3ff, 0x0a0f1e, 0.28));
-        var moon = new T.DirectionalLight(0xd8e6ff, 1.0); moon.position.set(26, 58, 34);       // moonlight key: casts the shadows
+        world.add(new T.HemisphereLight(0x9fc3ff, 0x141b2e, 0.42));
+        var moon = new T.DirectionalLight(0xd8e6ff, 1.08); moon.position.set(26, 58, 34);       // moonlight key: casts the shadows
         if (QUALITY.shadows) {
             moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
             var sc = moon.shadow.camera; sc.left = -48; sc.right = 48; sc.top = 48; sc.bottom = -48; sc.near = 5; sc.far = 160;
             moon.shadow.bias = -0.0004; moon.shadow.normalBias = 0.04; moon.shadow.radius = 3;
         }
         world.add(moon); world.add(moon.target);
-        var rim = new T.DirectionalLight(0x7dd3fc, 0.45); rim.position.set(-40, 20, -30); world.add(rim);
-        var rim2 = new T.DirectionalLight(0xb388ff, 0.3); rim2.position.set(40, 14, -20); world.add(rim2);
+        var rim = new T.DirectionalLight(0x7dd3fc, 0.8); rim.position.set(-40, 75, -30); world.add(rim);
+        var rim2 = new T.DirectionalLight(0xb388ff, 0.5); rim2.position.set(40, 70, -20); world.add(rim2);
         /* wet night ground: dark concrete with puddles that mirror the neon */
         var gm = new T.MeshStandardMaterial({ color: 0x0c1017, roughness: 0.95, metalness: 0.1, roughnessMap: TEX.puddles, bumpMap: TEX.concrete, bumpScale: 0.02, envMapIntensity: 1.4 });
         TEX.puddles.repeat.set(26, 26);
